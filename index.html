@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>情侣电影选择小游戏</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: #27272a;
+      background:
+        radial-gradient(circle at top left, rgba(244, 114, 182, 0.25), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(168, 85, 247, 0.22), transparent 36%),
+        linear-gradient(135deg, #fff1f2, #fdf2f8 48%, #f3e8ff);
+      padding: max(22px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: min(100%, 1080px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      color: #db2777;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(219, 39, 119, 0.08);
+      border: 1px solid rgba(251, 207, 232, 0.9);
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(38px, 7vw, 72px);
+      line-height: 1;
+      letter-spacing: -0.06em;
+    }
+
+    .subtitle {
+      max-width: 720px;
+      margin: 0 auto;
+      color: #71717a;
+      font-size: clamp(15px, 2.4vw, 18px);
+      line-height: 1.8;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 28px;
+      box-shadow: 0 24px 70px rgba(190, 24, 93, 0.12);
+      backdrop-filter: blur(14px);
+      padding: 26px;
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      color: #db2777;
+      font-weight: 900;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .reset-btn,
+    .main-btn,
+    .secondary-btn,
+    .pause-btn {
+      border: 0;
+      border-radius: 18px;
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    button:hover {
+      transform: translateY(-1px) scale(1.02);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .reset-btn {
+      min-height: 44px;
+      padding: 11px 16px;
+      background: rgba(255, 255, 255, 0.78);
+      color: #52525b;
+      border: 1px solid #fbcfe8;
+    }
+
+    .choices-status {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid #fce7f3;
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 22px rgba(219, 39, 119, 0.06);
+    }
+
+    .pill-label {
+      color: #71717a;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .pill-value {
+      min-height: 26px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .tip-box {
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      color: #be185d;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .movie-btn {
+      min-height: 60px;
+      padding: 18px 14px;
+      border: 0;
+      border-radius: 20px;
+      background: #fff;
+      color: #3f3f46;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(219, 39, 119, 0.08);
+      border: 1px solid #fce7f3;
+      transition: 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .movie-btn span {
+      font-size: 24px;
+      margin-right: 6px;
+    }
+
+    .rule-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid #fce7f3;
+      color: #52525b;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .result-card {
+      min-height: 530px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .placeholder-icon,
+    .result-icon {
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 22px;
+      border-radius: 999px;
+      font-size: 56px;
+      box-shadow: inset 0 4px 14px rgba(255, 255, 255, 0.45),
+        0 18px 45px rgba(219, 39, 119, 0.18);
+    }
+
+    .placeholder-icon {
+      background: #fce7f3;
+    }
+
+    .result-icon {
+      background: #ec4899;
+    }
+
+    .muted {
+      color: #71717a;
+      line-height: 1.7;
+      max-width: 470px;
+      margin: 12px auto 0;
+    }
+
+    .result-title {
+      font-size: clamp(32px, 5vw, 48px);
+      margin: 10px 0;
+      letter-spacing: -0.04em;
+    }
+
+    .wheel-wrapper {
+      width: min(340px, 76vw);
+      height: min(340px, 76vw);
+      position: relative;
+      margin: 22px auto 24px;
+    }
+
+    .pointer {
+      position: absolute;
+      left: 50%;
+      top: -2px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 30px solid #18181b;
+      z-index: 5;
+      filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      border-radius: 50%;
+      border: 10px solid #fff;
+      overflow: hidden;
+      box-shadow: 0 22px 60px rgba(109, 40, 217, 0.24);
+      will-change: transform;
+    }
+
+    .wheel.fast {
+      filter: saturate(1.12);
+    }
+
+    .wheel-label {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-origin: left center;
+      color: #fff;
+      font-weight: 1000;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .wheel-label span {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(0, 0, 0, 0.16);
+      padding: 5px 9px;
+      border-radius: 999px;
+    }
+
+    .wheel-center {
+      width: 72px;
+      height: 72px;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+      z-index: 3;
+    }
+
+    .wheel-center::after {
+      content: "♥";
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #ec4899;
+      color: #fff;
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .main-btn,
+    .pause-btn {
+      min-height: 56px;
+      padding: 16px 26px;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 18px 36px rgba(236, 72, 153, 0.28);
+    }
+
+    .main-btn {
+      background: #ec4899;
+    }
+
+    .pause-btn {
+      background: #7c3aed;
+      box-shadow: 0 18px 36px rgba(124, 58, 237, 0.24);
+    }
+
+    .secondary-btn {
+      min-height: 52px;
+      padding: 15px 24px;
+      background: #fff;
+      color: #52525b;
+      border: 1px solid #fbcfe8;
+    }
+
+    .button-row {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .spin-hint {
+      margin: 12px auto 0;
+      max-width: 460px;
+      color: #be185d;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      border-radius: 18px;
+      padding: 10px 14px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      padding: 16px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      color: #71717a;
+      text-align: center;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-up {
+      animation: fadeUp 0.45s ease both;
+    }
+
+    @media (max-width: 860px) {
+      body {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .result-card {
+        min-height: 470px;
+      }
+
+      .movie-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: max(16px, env(safe-area-inset-top)) 10px max(24px, env(safe-area-inset-bottom));
+      }
+
+      .hero {
+        margin-bottom: 18px;
+      }
+
+      .badge {
+        font-size: 12px;
+        padding: 8px 12px;
+      }
+
+      h1 {
+        font-size: 42px;
+        margin-top: 12px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      .card {
+        padding: 18px;
+        border-radius: 24px;
+      }
+
+      .panel-title-row {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+
+      .reset-btn {
+        width: 100%;
+      }
+
+      .choices-status {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .pill {
+        padding: 12px 14px;
+      }
+
+      .pill-value {
+        font-size: 17px;
+      }
+
+      .movie-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .movie-btn {
+        min-height: 56px;
+        font-size: 17px;
+        border-radius: 18px;
+      }
+
+      .result-card {
+        min-height: auto;
+        padding-top: 24px;
+        padding-bottom: 24px;
+      }
+
+      .placeholder-icon,
+      .result-icon {
+        width: 88px;
+        height: 88px;
+        font-size: 44px;
+        margin-bottom: 16px;
+      }
+
+      .result-title {
+        font-size: 31px;
+      }
+
+      .wheel-wrapper {
+        width: min(300px, 84vw);
+        height: min(300px, 84vw);
+        margin-top: 18px;
+        margin-bottom: 20px;
+      }
+
+      .wheel {
+        border-width: 8px;
+      }
+
+      .wheel-label {
+        font-size: 13px;
+      }
+
+      .wheel-label span {
+        padding: 4px 7px;
+      }
+
+      .wheel-center {
+        width: 62px;
+        height: 62px;
+      }
+
+      .wheel-center::after {
+        width: 46px;
+        height: 46px;
+        font-size: 26px;
+      }
+
+      .button-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .main-btn,
+      .pause-btn,
+      .secondary-btn {
+        width: 100%;
+        min-height: 54px;
+        padding: 14px 12px;
+        font-size: 16px;
+        border-radius: 18px;
+      }
+
+      .spin-hint {
+        font-size: 13px;
+      }
+
+      .footer-note {
+        border-radius: 20px;
+        font-size: 13px;
+        padding: 13px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      h1 {
+        font-size: 36px;
+      }
+
+      .wheel-wrapper {
+        width: min(270px, 84vw);
+        height: min(270px, 84vw);
+      }
+
+      .wheel-label {
+        font-size: 12px;
+      }
+
+      .button-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .fade-up {
+        animation: none;
+      }
+
+      button {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero fade-up">
+      <div class="badge">✨ 情侣电影选择小游戏</div>
+      <h1>今晚看什么？</h1>
+      <p class="subtitle">
+        两个人依次选择喜欢的电影类型。选择相同就直接开看；选择不同就交给命运转盘，其中一半是你们的选择，一半是恐怖电影。
+      </p>
+    </section>
+
+    <section class="layout">
+      <div class="card fade-up">
+        <div class="panel-title-row">
+          <div>
+            <div class="section-label">选择区</div>
+            <h2 id="chooseTitle">1 号选择</h2>
+          </div>
+          <button class="reset-btn" id="resetBtn">↻ 重来</button>
+        </div>
+
+        <div class="choices-status">
+          <div class="pill">
+            <div class="pill-label">1 号的选择</div>
+            <div class="pill-value" id="choiceAView">等待选择</div>
+          </div>
+          <div class="pill">
+            <div class="pill-label">2 号的选择</div>
+            <div class="pill-value" id="choiceBView">等待选择</div>
+          </div>
+        </div>
+
+        <div class="tip-box" id="tipBox">请 1 号先选择一个电影类型。</div>
+
+        <div class="movie-grid" id="movieGrid"></div>
+
+        <div class="rule-box" id="ruleBox">
+          <strong>🎬 游戏规则</strong><br />
+          如果两个人选择一致，直接看该类型电影；如果选择不同，转盘有 8 格：2 格是 1 号选择、2 格是 2 号选择、4 格是恐怖电影。
+        </div>
+      </div>
+
+      <div class="card result-card fade-up">
+        <div id="resultArea"></div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      小提示：点击“开始旋转”后转盘会快速一直转，只有点击“暂停”才会停下并揭晓结果。
+    </div>
+  </main>
+
+  <script>
+    const MOVIE_TYPES = ["悬疑", "喜剧", "爱情", "动漫", "恐怖"];
+
+    const TYPE_EMOJI = {
+      "悬疑": "🕵️",
+      "喜剧": "😂",
+      "爱情": "💕",
+      "动漫": "🌈",
+      "恐怖": "👻"
+    };
+
+    const TYPE_DESC = {
+      "悬疑": "今晚适合一起推理、猜凶手、互相吓唬一下。",
+      "喜剧": "今晚适合轻松大笑，把烦恼都笑走。",
+      "爱情": "今晚适合甜甜贴贴，气氛直接拉满。",
+      "动漫": "今晚适合进入二次元，快乐又治愈。",
+      "恐怖": "今晚适合抱紧对方，胆小的人负责尖叫。"
+    };
+
+    const state = {
+      step: 1,
+      choiceA: "",
+      choiceB: "",
+      mode: "choose",
+      segments: [],
+      rotation: 0,
+      isSpinning: false,
+      finalType: "",
+      spinCount: 0,
+      lastFrameTime: 0,
+      rafId: null,
+      // 转速备注：1080 度/秒 = 每秒 3 圈，速度偏快。
+      speedDegPerSecond: 1080
+    };
+
+    const chooseTitle = document.getElementById("chooseTitle");
+    const choiceAView = document.getElementById("choiceAView");
+    const choiceBView = document.getElementById("choiceBView");
+    const tipBox = document.getElementById("tipBox");
+    const movieGrid = document.getElementById("movieGrid");
+    const ruleBox = document.getElementById("ruleBox");
+    const resultArea = document.getElementById("resultArea");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function buildWheelSegments(choiceA, choiceB) {
+      // 转盘规则：一半是两个人选的选项，一半是恐怖电影。
+      // 做成 8 格：2 格玩家 1 的选择，2 格玩家 2 的选择，4 格恐怖。
+      return [choiceA, "恐怖", choiceB, "恐怖", choiceA, "恐怖", choiceB, "恐怖"];
+    }
+
+    function initMovieButtons() {
+      movieGrid.innerHTML = "";
+      MOVIE_TYPES.forEach(type => {
+        const button = document.createElement("button");
+        button.className = "movie-btn";
+        button.innerHTML = `<span>${TYPE_EMOJI[type]}</span>${type}`;
+        button.addEventListener("click", () => chooseType(type));
+        movieGrid.appendChild(button);
+      });
+    }
+
+    function chooseType(type) {
+      if (state.mode !== "choose") return;
+
+      if (state.step === 1) {
+        state.choiceA = type;
+        state.step = 2;
+        render();
+        scrollToResultOnMobile(false);
+        return;
+      }
+
+      state.choiceB = type;
+
+      if (state.choiceA === type) {
+        state.finalType = type;
+        state.mode = "same";
+      } else {
+        state.segments = buildWheelSegments(state.choiceA, type);
+        state.mode = "wheel";
+      }
+
+      render();
+      scrollToResultOnMobile(true);
+    }
+
+    function startSpin() {
+      if (state.isSpinning || !state.segments.length) return;
+
+      state.isSpinning = true;
+      state.finalType = "";
+      state.mode = "wheel";
+      state.spinCount += 1;
+      state.lastFrameTime = performance.now();
+
+      render();
+
+      const wheel = document.getElementById("wheel");
+      if (wheel) wheel.classList.add("fast");
+
+      state.rafId = requestAnimationFrame(animateSpin);
+    }
+
+    function animateSpin(now) {
+      if (!state.isSpinning) return;
+
+      const delta = now - state.lastFrameTime;
+      state.lastFrameTime = now;
+
+      state.rotation = (state.rotation + (delta / 1000) * state.speedDegPerSecond) % 360;
+
+      const wheel = document.getElementById("wheel");
+      if (wheel) {
+        wheel.style.transform = `rotate(${state.rotation}deg)`;
+      }
+
+      state.rafId = requestAnimationFrame(animateSpin);
+    }
+
+    function pauseSpin() {
+      if (!state.isSpinning || !state.segments.length) return;
+
+      state.isSpinning = false;
+
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+
+      state.rotation = ((state.rotation % 360) + 360) % 360;
+
+      const slice = 360 / state.segments.length;
+      // 指针在顶部。转盘旋转 rotation 度后，顶部对应的原始角度如下。
+      const pointerAngleOnOriginalWheel = (360 - state.rotation) % 360;
+      const winnerIndex = Math.floor(pointerAngleOnOriginalWheel / slice) % state.segments.length;
+
+      state.finalType = state.segments[winnerIndex];
+      state.mode = "final";
+
+      render();
+    }
+
+    function resetGame() {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+      }
+
+      state.step = 1;
+      state.choiceA = "";
+      state.choiceB = "";
+      state.mode = "choose";
+      state.segments = [];
+      state.rotation = 0;
+      state.isSpinning = false;
+      state.finalType = "";
+      state.spinCount = 0;
+      state.lastFrameTime = 0;
+      state.rafId = null;
+
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function scrollToResultOnMobile(force) {
+      if (!force && window.innerWidth > 520) return;
+      if (window.innerWidth <= 860) {
+        setTimeout(() => {
+          document.querySelector(".result-card").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }, 80);
+      }
+    }
+
+    function renderStatus() {
+      chooseTitle.textContent = state.mode === "choose"
+        ? `${state.step === 1 ? "1 号" : "2 号"}选择`
+        : "选择完成";
+
+      if (!state.choiceA) {
+        choiceAView.textContent = "等待选择";
+      } else if (state.mode === "choose" && state.step === 2) {
+        choiceAView.textContent = "已选择 💌";
+      } else {
+        choiceAView.textContent = `${TYPE_EMOJI[state.choiceA]} ${state.choiceA}`;
+      }
+
+      choiceBView.textContent = state.choiceB
+        ? `${TYPE_EMOJI[state.choiceB]} ${state.choiceB}`
+        : "等待选择";
+
+      if (state.mode === "choose") {
+        tipBox.classList.remove("hidden");
+        movieGrid.classList.remove("hidden");
+        ruleBox.style.display = "none";
+        tipBox.textContent = state.step === 1
+          ? "请 1 号先选择一个电影类型。"
+          : "1 号已经选好啦。请 2 号选择，选完立刻揭晓结果。";
+      } else {
+        tipBox.classList.add("hidden");
+        movieGrid.classList.add("hidden");
+        ruleBox.style.display = "block";
+      }
+    }
+
+    function renderPlaceholder() {
+      resultArea.innerHTML = `
+        <div class="fade-up">
+          <div class="placeholder-icon">💌</div>
+          <h2 class="result-title">等待两个人选择</h2>
+          <p class="muted">选择完成后，这里会自动显示最终结果或命运转盘。</p>
+        </div>
+      `;
+    }
+
+    function renderSameResult() {
+      resultArea.innerHTML = `
+        <div class="fade-up">
+          <div class="result-icon">${TYPE_EMOJI[state.finalType]}</div>
+          <div class="badge">默契满分</div>
+          <h2 class="result-title">今晚看${state.finalType}电影！</h2>
+          <p class="muted">${TYPE_DESC[state.finalType]}</p>
+        </div>
+      `;
+    }
+
+    function getWheelGradient() {
+      const colors = ["#fb7185", "#f9a8d4", "#c084fc", "#a78bfa", "#fb7185", "#f9a8d4", "#c084fc", "#a78bfa"];
+      const slice = 360 / state.segments.length;
+
+      return `conic-gradient(${
+        state.segments.map((_, index) => {
+          return `${colors[index % colors.length]} ${index * slice}deg ${(index + 1) * slice}deg`;
+        }).join(", ")
+      })`;
+    }
+
+    function renderWheel() {
+      const slice = 360 / state.segments.length;
+      const radius = window.innerWidth <= 520 ? 70 : 84;
+
+      const labels = state.segments.map((type, index) => {
+        const angle = index * slice + slice / 2;
+        return `
+          <div class="wheel-label" style="transform: rotate(${angle}deg) translateX(${radius}px) rotate(90deg);">
+            <span>${TYPE_EMOJI[type]} ${type}</span>
+          </div>
+        `;
+      }).join("");
+
+      const isFinal = state.mode === "final";
+      const wheelTitle = isFinal ? `今晚看${state.finalType}电影！` : "交给命运吧";
+      const wheelText = isFinal
+        ? TYPE_DESC[state.finalType]
+        : `1 号选了 ${TYPE_EMOJI[state.choiceA]} ${state.choiceA}，2 号选了 ${TYPE_EMOJI[state.choiceB]} ${state.choiceB}。点击开始后会快速一直转，点暂停才会出结果。`;
+
+      resultArea.innerHTML = `
+        <div class="fade-up" style="width: 100%;">
+          <div class="badge">👻 选择不同，进入转盘环节</div>
+
+          <div class="wheel-wrapper">
+            <div class="pointer"></div>
+            <div
+              class="wheel ${state.isSpinning ? "fast" : ""}"
+              id="wheel"
+              style="background: ${getWheelGradient()}; transform: rotate(${state.rotation}deg);"
+            >
+              ${labels}
+              <div class="wheel-center"></div>
+            </div>
+          </div>
+
+          ${isFinal ? '<div class="badge">最终结果</div>' : ''}
+          <h2 class="result-title">${wheelTitle}</h2>
+          <p class="muted">${wheelText}</p>
+          ${state.isSpinning ? '<div class="spin-hint">转盘正在高速旋转中，不点“暂停”就会一直转。</div>' : ''}
+
+          ${
+            isFinal
+              ? `
+                <div class="button-row">
+                  <button class="main-btn" id="startBtn">重新开始旋转</button>
+                  <button class="secondary-btn" id="resetAgainBtn">重新选择</button>
+                </div>
+              `
+              : `
+                <div class="button-row">
+                  <button class="main-btn" id="startBtn" ${state.isSpinning ? "disabled" : ""}>开始旋转</button>
+                  <button class="pause-btn" id="pauseBtn" ${state.isSpinning ? "" : "disabled"}>暂停</button>
+                </div>
+              `
+          }
+        </div>
+      `;
+
+      const startBtn = document.getElementById("startBtn");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const resetAgainBtn = document.getElementById("resetAgainBtn");
+
+      if (startBtn) startBtn.addEventListener("click", startSpin);
+      if (pauseBtn) pauseBtn.addEventListener("click", pauseSpin);
+      if (resetAgainBtn) resetAgainBtn.addEventListener("click", resetGame);
+    }
+
+    function render() {
+      renderStatus();
+
+      if (state.mode === "choose") {
+        renderPlaceholder();
+      } else if (state.mode === "same") {
+        renderSameResult();
+      } else {
+        renderWheel();
+      }
+    }
+
+    resetBtn.addEventListener("click", resetGame);
+    window.addEventListener("resize", () => {
+      if (state.mode === "wheel" || state.mode === "final") {
+        renderWheel();
+      }
+    });
+
+    initMovieButtons();
+    render();
+  </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
